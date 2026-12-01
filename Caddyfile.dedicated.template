@@ -72,7 +72,7 @@ https://__APP_HOST__ {
     }
 
     # Duże pobierania strumieniowe (modele 3D, dokumenty, zdjęcia, plik IFC dla podglądu).
-    @stream path /api/v1/mobile/projects/*/models/*/fragments /api/v1/orgs/*/projects/*/documents/*/download /api/v1/orgs/*/projects/*/documents/*/preview /api/v1/orgs/*/projects/*/bim-issues/*/attachments /api/v1/orgs/*/projects/*/bim-issues/*/attachments/* /api/v1/orgs/*/projects/*/daily-log/*/photos /api/v1/orgs/*/projects/*/daily-log/*/photos/* /api/v1/orgs/*/projects/*/deliveries/*/photos /api/v1/orgs/*/projects/*/deliveries/*/photos/* /api/v1/orgs/*/projects/*/work-orders/*/photos /api/v1/orgs/*/projects/*/work-orders/*/photos/* /api/v1/orgs/*/projects/*/ifc/*/file
+    @stream path /api/v1/mobile/projects/*/models/*/fragments /api/v1/orgs/*/projects/*/documents/*/download /api/v1/orgs/*/projects/*/documents/*/preview /api/v1/orgs/*/projects/*/bim-issues/*/attachments /api/v1/orgs/*/projects/*/bim-issues/*/attachments/* /api/v1/orgs/*/projects/*/daily-log/*/photos /api/v1/orgs/*/projects/*/daily-log/*/photos/* /api/v1/orgs/*/projects/*/deliveries/*/photos /api/v1/orgs/*/projects/*/deliveries/*/photos/* /api/v1/orgs/*/projects/*/work-orders/*/photos /api/v1/orgs/*/projects/*/work-orders/*/photos/* /api/v1/orgs/*/projects/*/ifc/*/file /api/v1/orgs/*/projects/*/ifc/*/versions/*/file
     handle @stream {
         reverse_proxy app:3005 {
             flush_interval -1
