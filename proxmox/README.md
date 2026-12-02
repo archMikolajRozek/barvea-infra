@@ -54,7 +54,9 @@ scsihw: virtio-scsi-single / net0: virtio,bridge=vmbr1 / startup: order=2
 
 ## VM 102 — barvea-app (10.10.0.30; Caddy+Next+konwertery dwg/office/point-cloud)
 ```
-q35 / cpu: host / cores: 8 / memory: 32768 balloon=32768 / agent: 1 / onboot: 1
+q35 / cpu: host / cores: 8 / memory: 32768 balloon=20480 / agent: 1 / onboot: 1
+   (2026-12-02: balloon 32768 → 20480 na żywo — appka realnie ~2 GB, reszta to cache gościa;
+    host odzyskuje nadmiar przy >80% zajętości; 20 GB min = zapas na build Nexta przy deployu)
    (2026-11-19 noc: 24G → 32G — sidecary ifc-clash 12g + ifc-extractor 4g (kolizje/zestawienia IFC);
     suma sufitów 35g; host 64G (NIE 128G — korekta 2026-12-02), goście razem ~78G bez VM 999 + ARC → overcommit)
    (2026-11-19: 16G → 24G — suma mem_limit sidecarów 19G + appka; restart z kernelem 6.12.117)
