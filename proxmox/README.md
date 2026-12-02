@@ -3,7 +3,9 @@
 ⚠️ KEEP-IN-SYNC. Żywe pliki: `/etc/pve/lxc/<id>.conf`, `/etc/pve/qemu-server/<id>.conf`.
 ZFS/datasety/sanoid: `zfs-layout.md`. Sieć/firewall: `../network/README.md`.
 
-Host: Hetzner SX65 (2×NVMe system + 4×HDD 22T RAIDZ2 `hddpool`),
+Host: Hetzner SX65 — AMD Ryzen 7 3700X 8C/16T, **64 GB RAM** (2×32 GB DDR4 ECC, 2 gniazda wolne, max 128 GB; odczyt `free`/`dmidecode` 2026-12-02 — wcześniejsze „12C/24T+128G” było BŁĘDNE), ARC ZFS c_max 31.4 GiB (domyślne 50%); 2×NVMe system + 4×HDD 22T RAIDZ2 `hddpool`.
+⚠️ 2026-12-02: przydziały gości 90 GB na 64 GB fizycznych (z VM 999 12 GB), wolne ~2 GB → VM 999 wyłączyć; rozbudowa 64→128 GB ≈ 36–43 €/mies. (dodatek Hetznera, przestój) — decyzja Miko.
+Host (stary opis):
 Debian + Proxmox, mostki: `vmbr0` (publiczny), `vmbr1` (LAN 10.10.0.0/24, gw .1).
 
 ## Kolejność startu (startup order + ręczny krok ZFS!)
@@ -54,10 +56,10 @@ scsihw: virtio-scsi-single / net0: virtio,bridge=vmbr1 / startup: order=2
 ```
 q35 / cpu: host / cores: 8 / memory: 32768 balloon=32768 / agent: 1 / onboot: 1
    (2026-11-19 noc: 24G → 32G — sidecary ifc-clash 12g + ifc-extractor 4g (kolizje/zestawienia IFC);
-    suma sufitów 35g; host 128G, goście razem ~70G + ARC)
+    suma sufitów 35g; host 64G (NIE 128G — korekta 2026-12-02), goście razem ~78G bez VM 999 + ARC → overcommit)
    (2026-11-19: 16G → 24G — suma mem_limit sidecarów 19G + appka; restart z kernelem 6.12.117)
    (2026-09-07: 4c/8G → 8c/16G — VM liczy PDAL-em chmury, konwertuje
-    LibreOffice/DWG i buduje Nexta, czasem naraz; host 12C/24T+128G ma zapas.
+    LibreOffice/DWG i buduje Nexta, czasem naraz; [korekta 2026-12-02: host 8C/16T + 64G, zapasu brak])
     Wcześniej 2026-09-05 balloon 4096→8192: host zabierał połowę RAM,
     build Nexta padał na OOM/heap limit. Balloon trzymać = memory.)
 scsi0: hdd-pool:vm-102-disk-0,…,size=80G        (system + docker)
