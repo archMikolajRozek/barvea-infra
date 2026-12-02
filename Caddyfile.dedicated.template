@@ -86,6 +86,23 @@ https://__APP_HOST__ {
         }
     }
 
+    # Plugin: paczka geometrii kolizji GLB — części ≤ 32 MiB (KEEP-IN-SYNC z prod).
+    @pluginClashGeometry path /api/v1/plugin/projects/*/clash/geometry/*/files/*/parts/*
+    handle @pluginClashGeometry {
+        request_body {
+            max_size 33MB
+        }
+        reverse_proxy app:3005 {
+            import barvea_app_headers
+            import barvea_no_mtls
+            transport http {
+                read_timeout 600s
+                write_timeout 600s
+                dial_timeout 10s
+            }
+        }
+    }
+
     # Plugin: dane uzupełniające OUT-53 (części gzip ≤ 16 MiB).
     @pluginAnalytics path /api/v1/plugin/projects/*/element-analytics/init /api/v1/plugin/projects/*/element-analytics/*/parts/*
     handle @pluginAnalytics {

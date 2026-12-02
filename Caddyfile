@@ -152,6 +152,28 @@ app.barvea.com {
     # write ucięłoby 16 MiB na wolnym łączu biura. Body gzip idzie SUROWO: Caddy
     # ani CF nie dekodują Content-Encoding żądań; appka liczy sha256 z surowych
     # bajtów (X-Content-SHA256). `complete` (≤ 64 KiB, 202) zostaje na catch-all.
+    # ─── Plugin: paczka geometrii kolizji GLB (kontrakt APP 2026-12-02) ───
+    # części ≤ 32 MiB surowo (opcjonalnie gzip, appka dekoduje jak OUT-53); catch-all (120 s)
+    # ucinałby 32 MiB na wolnym łączu biura. init/complete/GET są małe → catch-all.
+    @pluginClashGeometry path /api/v1/plugin/projects/*/clash/geometry/*/files/*/parts/*
+    handle @pluginClashGeometry {
+        request_body {
+            max_size 33MB
+        }
+        reverse_proxy app:3005 {
+            header_up X-Real-IP {client_ip}
+            header_up -X-Client-Cert-Subject
+            header_up -X-Client-Cert-Issuer
+            header_up -X-Client-Cert-Serial
+            header_up -X-Barvea-Mtls-Proof
+            transport http {
+                read_timeout 600s
+                write_timeout 600s
+                dial_timeout 10s
+            }
+        }
+    }
+
     @pluginAnalytics path /api/v1/plugin/projects/*/element-analytics/init \
         /api/v1/plugin/projects/*/element-analytics/*/parts/*
     handle @pluginAnalytics {
