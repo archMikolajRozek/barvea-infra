@@ -99,7 +99,7 @@ fi
 
 # ─── 2. Build new images ───
 echo ">>> Building app image..."
-docker compose --env-file .env.production build app
+BARVEA_BUILD_COMMIT="$NEW_SHA" docker compose --env-file .env.production build app   # commit → build-info.json (ARG BUILD_COMMIT w Dockerfile APP)
 
 # Konwertery: build NIE-fatalny. To uslugi poboczne — chwilowo niedostepny
 # Docker Hub (TLS timeout na metadanych ubuntu:24.04, 2026-09-02) nie moze

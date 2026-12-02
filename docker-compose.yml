@@ -21,6 +21,9 @@ services:
     build:
       context: ./app
       dockerfile: Dockerfile
+      args:
+        # commit do build-info.json (prebuild nie widzi .git w kontekście); deploy.sh ustawia BARVEA_BUILD_COMMIT=$NEW_SHA
+        BUILD_COMMIT: "${BARVEA_BUILD_COMMIT:-unknown}"
     image: barvea-app:latest
     container_name: barvea-app
     restart: unless-stopped

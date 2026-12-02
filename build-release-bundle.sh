@@ -78,7 +78,7 @@ build() { # build <service> <image> <dockerfile> <context> [build-args...]
   docker build "${BUILD_OPTS[@]}" "$@" -f "$df" -t "$img" "$ctx"
   SERVICES+=("$svc"); IMAGES+=("$img")
 }
-build app              barvea-app                 "$APP_SRC/Dockerfile"                         "$APP_SRC" --build-arg NEXT_PUBLIC_DEPLOYMENT_MODE=dedicated
+build app              barvea-app                 "$APP_SRC/Dockerfile"                         "$APP_SRC" --build-arg NEXT_PUBLIC_DEPLOYMENT_MODE=dedicated --build-arg BUILD_COMMIT="$APP_COMMIT"
 build dwg-converter    barvea-dwg-converter       "$APP_SRC/docker/dwg-converter/Dockerfile"    "$APP_SRC/docker/dwg-converter"
 build office-converter barvea-office-converter    "$APP_SRC/docker/office-converter/Dockerfile" "$APP_SRC/docker/office-converter"
 has_profile pointcloud && build point-cloud-preview barvea-point-cloud-preview "$APP_SRC/docker/point-cloud-preview/Dockerfile" "$APP_SRC/docker/point-cloud-preview"
