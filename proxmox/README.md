@@ -4,7 +4,7 @@
 ZFS/datasety/sanoid: `zfs-layout.md`. Sieć/firewall: `../network/README.md`.
 
 Host: Hetzner SX65 — AMD Ryzen 7 3700X 8C/16T, **64 GB RAM** (2×32 GB DDR4 ECC, 2 gniazda wolne, max 128 GB; odczyt `free`/`dmidecode` 2026-12-02 — wcześniejsze „12C/24T+128G” było BŁĘDNE), ARC ZFS c_max 31.4 GiB (domyślne 50%); 2×NVMe system + 4×HDD 22T RAIDZ2 `hddpool`.
-⚠️ 2026-12-02: przydziały gości 90 GB na 64 GB fizycznych (z VM 999 12 GB), wolne ~2 GB → VM 999 wyłączyć; rozbudowa 64→128 GB ≈ 36–43 €/mies. (dodatek Hetznera, przestój) — decyzja Miko.
+⚠️ 2026-12-02: przydziały gości 90 GB na 64 GB fizycznych (z VM 999 12 GB), wolne ~2 GB → VM 999 ZATRZYMANA (+5 GB), sufit ARC `zfs_arc_max=10 GiB` (/etc/modprobe.d/zfs.conf, obok zfs_bclone_enabled=1); rozbudowa 64→128 GB ≈ 36–43 €/mies. (dodatek Hetznera, przestój) — decyzja Miko.
 Host (stary opis):
 Debian + Proxmox, mostki: `vmbr0` (publiczny), `vmbr1` (LAN 10.10.0.0/24, gw .1).
 
