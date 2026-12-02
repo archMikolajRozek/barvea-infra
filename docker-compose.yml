@@ -311,6 +311,10 @@ services:
     # zadanie kolizji naraz). Większy zestaw kontener odrzuca komunikatem, nie OOM-em.
     # peakRssMb w ClashRun.counts.engine → korekta po pierwszych testach.
     mem_limit: 12g
+    # 2026-12-02 (APP): bez swapu — przy przekroczeniu szybki OOM-kill (silnik zamienia exit 137
+    # na błąd „oom” z komunikatem PL), zamiast pełzania na wspólnym 4 GB swapie VM 102,
+    # które blokuje jedyny slot silnika i spowalnia appkę.
+    memswap_limit: 12g
     cpus: "4"
     environment:
       HOME: "/tmp"
