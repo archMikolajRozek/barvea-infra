@@ -48,6 +48,21 @@ if [[ ${#MISSING[@]} -gt 0 ]]; then
 fi
 
 # ─── Pre-deploy backup ───
+# ─── 0. Repo infry aktualne? (2026-12-03: deploy z nieściągniętym repo infry pominął
+#        BUILD_COMMIT z compose — deploy.sh ściąga tylko repo APP). Nie robimy tu `git pull`
+#        — ten skrypt jest w tym repo i bash czyta go w trakcie wykonywania. ALLOW_STALE_INFRA=1 = pomiń.
+if git -C "$INFRA_DIR" fetch -q origin 2>/dev/null; then
+  INFRA_BEHIND=$(git -C "$INFRA_DIR" rev-list --count HEAD..@{u} 2>/dev/null || echo 0)
+  if [[ "${INFRA_BEHIND:-0}" -gt 0 && "${ALLOW_STALE_INFRA:-0}" != 1 ]]; then
+    echo "ERROR: repo infry ($INFRA_DIR) jest $INFRA_BEHIND commit(ów) za origin."
+    echo "       Najpierw: cd $INFRA_DIR && git pull --ff-only   — potem uruchom deploy jeszcze raz."
+    echo "       (świadomie bez tego: ALLOW_STALE_INFRA=1 $0)"
+    exit 1
+  fi
+else
+  echo "WARN: nie mogę sprawdzić repo infry (git fetch origin nieudany) — kontynuuję."
+fi
+
 echo ">>> Creating pre-deploy backup..."
 BACKUP_DIR="$INFRA_DIR/backups/$(date +%Y%m%d_%H%M%S)_pre_deploy"
 mkdir -p "$BACKUP_DIR"
