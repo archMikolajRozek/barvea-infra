@@ -202,6 +202,23 @@ for svc in dwg-converter office-converter point-cloud-preview ifc-clash ifc-extr
   echo ">>> up $svc (compose recreates only if image/config changed)..."
   docker compose --env-file .env.production up -d --no-deps "$svc"
 done
+# Silnik kolizji v2 (APP 2026-12-03): rdzeń Rust jako wheel w obrazie ifc-clash; gdy build Rusta padnie,
+# obraz i tak wstaje BEZ rdzenia (przebiegi v1) — tu to wychodzi na jaw zamiast w logu builda.
+if ! printf '%s
+' "${CONVERTER_FAILED[@]}" | grep -qx ifc-clash; then
+  CLASH_HEALTH=""
+  for i in $(seq 1 12); do
+    CLASH_HEALTH=$(docker compose --env-file .env.production exec -T ifc-clash /usr/bin/curl -fsS http://127.0.0.1:8080/health 2>/dev/null || true)
+    [[ -n "$CLASH_HEALTH" ]] && break; sleep 5
+  done
+  if [[ -z "$CLASH_HEALTH" ]]; then
+    echo "WARN: ifc-clash /health nie odpowiada po 60 s — sprawdź: docker compose logs --tail 50 ifc-clash"
+  elif printf '%s' "$CLASH_HEALTH" | grep -q '"native": *"[0-9]'; then
+    echo "ifc-clash: rdzeń v2 OK ($(printf '%s' "$CLASH_HEALTH" | grep -o '"native": *"[^"]*"'))"
+  else
+    echo "WARN: ifc-clash BEZ rdzenia v2 (native=null) — build Rusta padł, przebiegi v1. Log: docker compose build ifc-clash 2>&1 | grep -i -A5 'rdzeń silnika v2'"
+  fi
+fi
 # collab PRZED app i NIGDY razem: SIGTERM collab zapisuje dokumenty (<=20 s)
 # przez jeszcze dzialajaca, stara appke; czego nie zdazy, zrzuca do spoolu.
 # Bez --force-recreate: compose odtwarza tylko przy zmianie obrazu/konfiguracji
