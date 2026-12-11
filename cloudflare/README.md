@@ -63,3 +63,11 @@ DNS na marginesie (NIE ruszane): `barvea.com` A → 109.95.157.167 (CMS), ale
      hostApp}` + `Cache-Control: no-store` (ciało = kontrakt bramki APP; plugin czyta
      `details`). Po 2–4 tyg. bez ruchu (metryki Workera) skasować trasy i Workera.
 - AAAA `barvea.com` → nasz host usunięty z CF 2026-11-19 (Miko); apex = tylko CMS.
+
+## WAF custom rules (stan 2026-12-11, plan Free 2/5)
+1. `mcp-oauth-skip` (Skip: Super Bot Fight Mode, Browser Integrity Check, Security Level; rate limiting NIE) — host app.barvea.com, ścieżki /api/mcp, /api/oauth/*, /.well-known/oauth-*, /.well-known/openid-configuration (asystenci AI / MCP, 26.11). Do tego Cache Rule `mcp-oauth-bypass` (Bypass) na tym samym wyrażeniu. Bot Fight Mode WYŁĄCZONY, Email Address Obfuscation WYŁĄCZONE (wstrzykiwało skrypt łamiący CSP).
+2. `scanner-block` (Block) — skanery, nigdy legalny ruch tej appki (Next.js, nie WordPress/PHP). Wyrażenie:
+```
+(http.host in {"app.barvea.com" "admin.barvea.com"}) and not starts_with(http.request.uri.path, "/api/") and not starts_with(http.request.uri.path, "/dl/") and (ends_with(lower(http.request.uri.path), ".php") or starts_with(lower(http.request.uri.path), "/.env") or starts_with(lower(http.request.uri.path), "/.git") or starts_with(lower(http.request.uri.path), "/.aws") or starts_with(lower(http.request.uri.path), "/.ds_store") or lower(http.request.uri.path) contains "/wp-" or lower(http.request.uri.path) contains "wordpress" or lower(http.request.uri.path) contains "phpmyadmin" or starts_with(lower(http.request.uri.path), "/cgi-bin") or ends_with(lower(http.request.uri.path), ".sql") or ends_with(lower(http.request.uri.path), ".sql.zip") or ends_with(lower(http.request.uri.path), "/backup.zip") or starts_with(lower(http.request.uri.path), "/actuator") or http.request.uri.path eq "/server-status")
+```
+   /api/ i /dl/ wyłączone (pliki CDE mogą mieć .php/.sql w nazwie); barvea.com (CMS) poza regułą. GOTCHA: `contains` to OPERATOR (`pole contains "x"`), nie funkcja. Decyzja Miko 11.12: tylko wykrywanie + blokada, żadnego „kontrataku” (nielegalne, ryzyko trafienia w AI klientów MCP).
