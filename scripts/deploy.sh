@@ -261,6 +261,25 @@ for i in {1..24}; do
 done
 
 # ─── 6. Smoke test ───
+# ─── Caddyfile w kontenerze = Caddyfile w repo? (2026-12-16) ───
+# ./Caddyfile jest bind-mountem POJEDYNCZEGO pliku: `git pull` podmienia plik (nowy inode), a kontener
+# dalej widzi stary — `caddy reload` wczytuje wtedy starą wersję i mówi „Valid configuration”.
+# Przy różnicy: odtworzenie kontenera caddy (kilka sekund przerwy; WebSockety wznawiają się same).
+CADDY_IN=$(docker exec barvea-caddy sha256sum /etc/caddy/Caddyfile 2>/dev/null | cut -d' ' -f1 || true)
+CADDY_REPO=$(sha256sum "$INFRA_DIR/Caddyfile" | cut -d' ' -f1)
+if [[ -n "$CADDY_IN" && "$CADDY_IN" != "$CADDY_REPO" ]]; then
+  echo ">>> Caddyfile w kontenerze ≠ repo — walidacja nowego i odtworzenie caddy..."
+  if docker run --rm -v "$INFRA_DIR/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+    docker compose --env-file .env.production up -d --force-recreate --no-deps caddy
+    sleep 5
+    echo "caddy: odtworzony z aktualnym Caddyfile"
+  else
+    echo "WARN: nowy Caddyfile NIE przechodzi walidacji — caddy zostaje na starej wersji. Sprawdź: docker run --rm -v \"$INFRA_DIR/Caddyfile:/etc/caddy/Caddyfile:ro\" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile"
+  fi
+else
+  echo "caddy: Caddyfile aktualny"
+fi
+
 echo ">>> Smoke test..."
 sleep 3
 # app.barvea.com od cutover 2026-07-28 (barvea.com = CMS biura, zwraca 301)
