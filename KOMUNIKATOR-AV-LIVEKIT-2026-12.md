@@ -1,7 +1,7 @@
 # Komunikator A/V — serwer mediów LiveKit (plan infry 2026-12-16)
 
 Prośba APP: `app/docs/PLAN_KOMUNIKATOR_AV_2026-12-16.md` §9. Ten plik = decyzje infry + kroki wdrożenia.
-Status: **PLAN** — APP przyjęło całość 16.12 (ich §9a); czeka na decyzje Miko (§1) i zakup dodatkowego IPv4.
+Status: **WDROŻONE 16.12** (etap A+B). MEDIA_IP = **178.63.205.245** (dodatkowy IPv4, usługa `barvea-media-ip` na hoście), DNS `rtc` → 178.63.205.222 proxied, `turn` → 178.63.205.245 DNS-only. Testy z zewnątrz: rtc.barvea.com 200 przez CF; TURN/TLS 443 cert LE `turn.barvea.com` (do 2027-03-16, odnawianie: Caddy w LXC + `livekit-turn-cert.path`); TURN/UDP 3478 odpowiada STUN; ICE/TCP 7881 otwarty; UDP 7882 milczy na anonimowy STUN (normalne — tylko z poświadczeniami ICE). SSH/WG na MEDIA_IP zablokowane (input drop). Env appki: `/root/livekit-app-env` z LXC → `.env.production` (bez wyświetlania). GOTCHA: unit systemd przez `printf '%s\n' 'linia' …` — długi printf z \n łamał się przy wklejaniu w PuTTY.
 
 ## 1. Decyzje (rekomendacje infry; ostatnie słowo Miko)
 
