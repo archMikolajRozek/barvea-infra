@@ -38,6 +38,14 @@ mp4: /hddpool/orgs/cmpk152ja03z8l90706aew825,mp=/srv/orgs/cmpk152ja03z8l90706aew
 - unprivileged → uid-shift +100000 na hoście (smb-userzy uid 5100+ w LXC =
   105100+ na hoście); ACL działają wewnątrz LXC normalnie.
 
+## LXC 202 — barvea-rtc (10.10.0.60, LiveKit — komunikator A/V, 2026-12-16)
+```
+debian-13-standard / unprivileged: 1 / features: nesting=1 / onboot: 1
+cores: 2 / memory: 2048 / swap: 512 / rootfs: hdd-pool:8
+net0: name=eth0,bridge=vmbr1,ip=10.10.0.60/24,gw=10.10.0.1
+```
+- livekit-server (systemd, /etc/livekit, klucze tylko tu) + Caddy wyłącznie do certu turn.barvea.com. Publicznie przez MEDIA_IP 178.63.205.245 (usługa `barvea-media-ip` na hoście, nft DNAT 80/443/7881 tcp + 3478/7882 udp). Plan i stan: `../KOMUNIKATOR-AV-LIVEKIT-2026-12.md`. Skrypty: `../rtc/`.
+
 ## VM 100 — barvea-infra (10.10.0.10; WG hub + wg-provisiond (smb-provisiond jest na LXC 201))
 ```
 q35 / cpu: host / cores: 2 / sockets: 1 / memory: 4096 / agent: 1 / onboot: 1
