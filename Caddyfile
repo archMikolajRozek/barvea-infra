@@ -410,6 +410,42 @@ https://app.barvea.internal {
 # Bez mTLS (Drive tu nie wchodzi), bez tras upload/stream (panel = małe JSON-y).
 # TLS: automatyczny (ACME) jak app.barvea.com — rekord DNS musi istnieć PRZED reloadem.
 # ═══════════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════
+# rtc.barvea.com — sygnalizacja LiveKit (komunikator A/V, 2026-12-16). Za Cloudflare
+# (rekord proxied, origin tylko z CF). Media (UDP/TURN) idą osobnym adresem MEDIA_IP
+# prosto do LXC 202 — nie tędy. Plan: KOMUNIKATOR-AV-LIVEKIT-2026-12.md.
+# ═══════════════════════════════════════════════════════════════
+rtc.barvea.com {
+    encode zstd gzip
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        -Server
+    }
+    # Cały ruch do LiveKit: upgrade WS (/rtc) i zwykłe HTTPS (np. GET /rtc/validate).
+    reverse_proxy 10.10.0.60:7880 {
+        header_up X-Real-IP {client_ip}
+        header_up -X-Client-Cert-Subject
+        header_up -X-Client-Cert-Issuer
+        header_up -X-Client-Cert-Serial
+        header_up -X-Barvea-Mtls-Proof
+        stream_close_delay 5m
+        transport http {
+            dial_timeout 10s
+            # BEZ read/write_timeout — gniazdo sygnalizacji trwa całą rozmowę; LiveKit pinguje (< ~100 s idle CF).
+        }
+    }
+    log {
+        output file /data/rtc-access.log {
+            roll_size 50MiB
+            roll_keep 14
+            roll_keep_for 720h
+        }
+        format json
+        level INFO
+    }
+}
+
 admin.barvea.com {
     encode zstd gzip
 
