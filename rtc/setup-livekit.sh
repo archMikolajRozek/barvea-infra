@@ -26,7 +26,7 @@ log "pakiety"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq curl ca-certificates openssl caddy >/dev/null
-systemctl disable --now caddy >/dev/null 2>&1 || true   # włączamy dopiero w etapie B (cert TURN)
+grep -q 'turn-cert.sh' /etc/caddy/Caddyfile 2>/dev/null || systemctl disable --now caddy >/dev/null 2>&1 || true   # domyślny Caddy wyłączony do etapu B; po turn-cert.sh zostaje (odnawia cert)
 
 log "livekit-server $LK_VERSION"
 if ! /usr/local/bin/livekit-server --version 2>/dev/null | grep -q "$LK_VERSION"; then
