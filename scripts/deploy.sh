@@ -269,12 +269,13 @@ CADDY_IN=$(docker exec barvea-caddy sha256sum /etc/caddy/Caddyfile 2>/dev/null |
 CADDY_REPO=$(sha256sum "$INFRA_DIR/Caddyfile" | cut -d' ' -f1)
 if [[ -n "$CADDY_IN" && "$CADDY_IN" != "$CADDY_REPO" ]]; then
   echo ">>> Caddyfile w kontenerze ≠ repo — walidacja nowego i odtworzenie caddy..."
-  if docker run --rm -v "$INFRA_DIR/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1; then
+  # walidacja W działającym kontenerze (te same certy /etc/ssl/barvea, ta sama wersja caddy)
+  if docker cp "$INFRA_DIR/Caddyfile" barvea-caddy:/tmp/Caddyfile.new >/dev/null 2>&1 && docker exec barvea-caddy caddy validate --config /tmp/Caddyfile.new >/dev/null 2>&1; then
     docker compose --env-file .env.production up -d --force-recreate --no-deps caddy
     sleep 5
     echo "caddy: odtworzony z aktualnym Caddyfile"
   else
-    echo "WARN: nowy Caddyfile NIE przechodzi walidacji — caddy zostaje na starej wersji. Sprawdź: docker run --rm -v \"$INFRA_DIR/Caddyfile:/etc/caddy/Caddyfile:ro\" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile"
+    echo "WARN: nowy Caddyfile NIE przechodzi walidacji — caddy zostaje na starej wersji. Sprawdź: docker cp Caddyfile barvea-caddy:/tmp/Caddyfile.new && docker exec barvea-caddy caddy validate --config /tmp/Caddyfile.new"
   fi
 else
   echo "caddy: Caddyfile aktualny"
