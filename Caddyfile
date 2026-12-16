@@ -428,7 +428,14 @@ rtc.barvea.com {
             roll_keep 14
             roll_keep_for 720h
         }
-        format json
+        # LiveKit wysyła token rozmowy w adresie (/rtc?access_token=<JWT>) — nie może trafić do logu.
+        # (Nagłówki Authorization/Cookie Caddy maskuje sam.)
+        format filter {
+            request>uri query {
+                delete access_token
+            }
+            wrap json
+        }
         level INFO
     }
 }
