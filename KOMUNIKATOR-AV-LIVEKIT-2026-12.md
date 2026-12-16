@@ -1,7 +1,7 @@
 # Komunikator A/V — serwer mediów LiveKit (plan infry 2026-12-16)
 
 Prośba APP: `app/docs/PLAN_KOMUNIKATOR_AV_2026-12-16.md` §9. Ten plik = decyzje infry + kroki wdrożenia.
-Status: **PLAN** — czeka na decyzje Miko (§1) i zakup dodatkowego IPv4.
+Status: **PLAN** — APP przyjęło całość 16.12 (ich §9a); czeka na decyzje Miko (§1) i zakup dodatkowego IPv4.
 
 ## 1. Decyzje (rekomendacje infry; ostatnie słowo Miko)
 
@@ -68,7 +68,7 @@ logging:
 
 ## 5. Caddy prod (VM 102) — nowy vhost
 
-`rtc.barvea.com` (za CF, trusted_proxies jak app): `reverse_proxy 10.10.0.60:7880` bez read/write timeoutów (WebSocket długotrwały, jak `/_collab`), `header_up X-Real-IP {client_ip}`, zdjęte X-Client-Cert-*. Cloudflare: rekord `rtc` A → MAIN_IP **proxied**, `turn` A → MEDIA_IP **DNS-only**. APP: CSP `connect-src` += `wss://rtc.barvea.com`.
+`rtc.barvea.com` (za CF, trusted_proxies jak app): `reverse_proxy 10.10.0.60:7880` bez read/write timeoutów (WebSocket długotrwały, jak `/_collab`), `header_up X-Real-IP {client_ip}`, zdjęte X-Client-Cert-*. Cloudflare: rekord `rtc` A → MAIN_IP **proxied**, `turn` A → MEDIA_IP **DNS-only**. APP: CSP `connect-src` += `wss://rtc.barvea.com` + `https://rtc.barvea.com` (APP 16.12: z LIVEKIT_URL w runtime). Vhost przepuszcza CAŁY ruch do 7880 — także zwykłe HTTPS `GET /rtc/validate` (livekit-client sprawdza je po błędzie), nie tylko upgrade WS. Webhook (`Content-Type: application/webhook+json`) idzie catch-allem app.barvea.internal — Caddy nie filtruje typu ani nie limituje body; podpis weryfikuje appka (WebhookReceiver na surowym body).
 
 ## 6. Env aplikacji (VM 102 `.env.production`)
 
