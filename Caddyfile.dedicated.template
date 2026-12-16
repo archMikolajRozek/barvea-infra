@@ -40,7 +40,7 @@ https://__APP_HOST__ {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-Content-Type-Options "nosniff"
         Referrer-Policy "strict-origin-when-cross-origin"
-        Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=(self)"
+        Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=(self), payment=(self)"   # komunikator A/V (2026-12-16): rozmowy + dzielenie ekranu
         Cross-Origin-Opener-Policy "same-origin"
         -Server
         -X-Powered-By
