@@ -85,3 +85,8 @@ logging:
 - Backup: `/etc/livekit` (klucze) do restic hosta/LXC. Monitoring: Prometheus LiveKit (6789, LAN).
 - Dedyk: ten sam układ w instalatorze (LXC rtc; MEDIA_IP = publiczny adres klienta albo LAN-only bez TURN).
 - Rozmiar: SFU nie transkoduje — 50 uczestników ≈ 1–2 vCPU / 1 GB; łącze serwera 1 Gbit/s bez limitu transferu.
+
+## 9. Bezpieczeństwo tokenów (uzgodnione z APP 16.12)
+- Token dołączenia w URL (`/rtc?access_token=`) — log Caddy rtc go usuwa (`format filter … delete access_token`, infra bb069e9).
+- APP: TTL tokenu 10 min, grant `roomJoin` + jeden `room` (canPublish/canSubscribe/canPublishData, ekran wg uprawnień), BEZ roomAdmin/roomCreate/roomList; moderacja tylko przez serwer appki (RoomServiceClient na 10.10.0.60:7880).
+- Etap A (bez MEDIA_IP): `rtc/setup-livekit.sh` — LXC 202, livekit-server 1.13.11 (sha256 z checksums.txt), klucze generowane w LXC (`/etc/livekit/keys.env`, `/root/livekit-app-env` 600), TURN wyłączony do etapu B.
